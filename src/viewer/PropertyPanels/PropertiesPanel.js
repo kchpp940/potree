@@ -22,6 +22,7 @@ import {ProfilePanel} from "./ProfilePanel.js";
 import {CameraPanel} from "./CameraPanel.js";
 import {AnnotationPanel} from "./AnnotationPanel.js";
 import { CameraAnimationPanel } from "./CameraAnimationPanel.js";
+import { PropertyBinding } from "./PropertyBinding.js";
 
 export class PropertiesPanel{
 
@@ -260,45 +261,35 @@ export class PropertiesPanel{
 		this.container.append(panel);
 
 		{ // POINT SIZE
-			let sldPointSize = panel.find(`#sldPointSize`);
-			let lblPointSize = panel.find(`#lblPointSize`);
-
-			sldPointSize.slider({
-				value: material.size,
+			PropertyBinding.bindSliderWithLabel({
+				panel,
+				material,
+				propertiesPanel: this,
+				sliderId: "sldPointSize",
+				labelId: "lblPointSize",
+				propertyName: "size",
+				eventName: "point_size_changed",
 				min: 0,
 				max: 3,
 				step: 0.01,
-				slide: function (event, ui) { material.size = ui.value; }
+				decimals: 2
 			});
-
-			let update = (e) => {
-				lblPointSize.html(material.size.toFixed(2));
-				sldPointSize.slider({value: material.size});
-			};
-			this.addVolatileListener(material, "point_size_changed", update);
-			
-			update();
 		}
 
 		{ // MINIMUM POINT SIZE
-			let sldMinPointSize = panel.find(`#sldMinPointSize`);
-			let lblMinPointSize = panel.find(`#lblMinPointSize`);
-
-			sldMinPointSize.slider({
-				value: material.size,
+			PropertyBinding.bindSliderWithLabel({
+				panel,
+				material,
+				propertiesPanel: this,
+				sliderId: "sldMinPointSize",
+				labelId: "lblMinPointSize",
+				propertyName: "minSize",
+				eventName: "point_size_changed",
 				min: 0,
 				max: 3,
 				step: 0.01,
-				slide: function (event, ui) { material.minSize = ui.value; }
+				decimals: 2
 			});
-
-			let update = (e) => {
-				lblMinPointSize.html(material.minSize.toFixed(2));
-				sldMinPointSize.slider({value: material.minSize});
-			};
-			this.addVolatileListener(material, "point_size_changed", update);
-			
-			update();
 		}
 
 		{ // POINT SIZING
@@ -357,39 +348,22 @@ export class PropertiesPanel{
 			if(hasNormals) {
 				blockBackface.css('display', 'block');
 			}
-			/*
-			opt.checkboxradio({
-				clicked: (event, ui) => {
-					// let value = ui.item.value;
-					let value = ui.item.checked;
-					console.log(value);
-					material.backfaceCulling = value; // $('#set_freeze').prop("checked");
-				}
-			});
-			*/
 		}
 
 		{ // OPACITY
-			let sldOpacity = panel.find(`#sldOpacity`);
-			let lblOpacity = panel.find(`#lblOpacity`);
-
-			sldOpacity.slider({
-				value: material.opacity,
+			PropertyBinding.bindSliderWithLabel({
+				panel,
+				material,
+				propertiesPanel: this,
+				sliderId: "sldOpacity",
+				labelId: "lblOpacity",
+				propertyName: "opacity",
+				eventName: "opacity_changed",
 				min: 0,
 				max: 1,
 				step: 0.001,
-				slide: function (event, ui) { 
-					material.opacity = ui.value;
-				}
+				decimals: 2
 			});
-
-			let update = (e) => {
-				lblOpacity.html(material.opacity.toFixed(2));
-				sldOpacity.slider({value: material.opacity});
-			};
-			this.addVolatileListener(material, "opacity_changed", update);
-
-			update();
 		}
 
 		{ // MAX DISPLAY DISTANCE
@@ -668,40 +642,30 @@ export class PropertiesPanel{
 		}
 
 		{
-			panel.find('#sldRGBGamma').slider({
-				value: material.rgbGamma,
-				min: 0, max: 4, step: 0.01,
-				slide: (event, ui) => {material.rgbGamma = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldRGBGamma", propertyName: "rgbGamma",
+				min: 0, max: 4, step: 0.01
+			});
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldRGBContrast", propertyName: "rgbContrast",
+				min: -1, max: 1, step: 0.01
+			});
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldRGBBrightness", propertyName: "rgbBrightness",
+				min: -1, max: 1, step: 0.01
 			});
 
-			panel.find('#sldRGBContrast').slider({
-				value: material.rgbContrast,
-				min: -1, max: 1, step: 0.01,
-				slide: (event, ui) => {material.rgbContrast = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldExtraGamma", propertyName: "extraGamma",
+				min: 0, max: 4, step: 0.01
 			});
-
-			panel.find('#sldRGBBrightness').slider({
-				value: material.rgbBrightness,
-				min: -1, max: 1, step: 0.01,
-				slide: (event, ui) => {material.rgbBrightness = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldExtraBrightness", propertyName: "extraBrightness",
+				min: -1, max: 1, step: 0.01
 			});
-
-			panel.find('#sldExtraGamma').slider({
-				value: material.extraGamma,
-				min: 0, max: 4, step: 0.01,
-				slide: (event, ui) => {material.extraGamma = ui.value}
-			});
-
-			panel.find('#sldExtraBrightness').slider({
-				value: material.extraBrightness,
-				min: -1, max: 1, step: 0.01,
-				slide: (event, ui) => {material.extraBrightness = ui.value}
-			});
-
-			panel.find('#sldExtraContrast').slider({
-				value: material.extraContrast,
-				min: -1, max: 1, step: 0.01,
-				slide: (event, ui) => {material.extraContrast = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldExtraContrast", propertyName: "extraContrast",
+				min: -1, max: 1, step: 0.01
 			});
 
 			panel.find('#sldHeightRange').slider({
@@ -714,58 +678,42 @@ export class PropertiesPanel{
 				}
 			});
 
-			panel.find('#sldIntensityGamma').slider({
-				value: material.intensityGamma,
-				min: 0, max: 4, step: 0.01,
-				slide: (event, ui) => {material.intensityGamma = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldIntensityGamma", propertyName: "intensityGamma",
+				min: 0, max: 4, step: 0.01
+			});
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldIntensityContrast", propertyName: "intensityContrast",
+				min: -1, max: 1, step: 0.01
+			});
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldIntensityBrightness", propertyName: "intensityBrightness",
+				min: -1, max: 1, step: 0.01
 			});
 
-			panel.find('#sldIntensityContrast').slider({
-				value: material.intensityContrast,
-				min: -1, max: 1, step: 0.01,
-				slide: (event, ui) => {material.intensityContrast = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldWeightRGB", propertyName: "weightRGB",
+				min: 0, max: 1, step: 0.01
 			});
-
-			panel.find('#sldIntensityBrightness').slider({
-				value: material.intensityBrightness,
-				min: -1, max: 1, step: 0.01,
-				slide: (event, ui) => {material.intensityBrightness = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldWeightIntensity", propertyName: "weightIntensity",
+				min: 0, max: 1, step: 0.01
 			});
-
-			panel.find('#sldWeightRGB').slider({
-				value: material.weightRGB,
-				min: 0, max: 1, step: 0.01,
-				slide: (event, ui) => {material.weightRGB = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldWeightElevation", propertyName: "weightElevation",
+				min: 0, max: 1, step: 0.01
 			});
-
-			panel.find('#sldWeightIntensity').slider({
-				value: material.weightIntensity,
-				min: 0, max: 1, step: 0.01,
-				slide: (event, ui) => {material.weightIntensity = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldWeightClassification", propertyName: "weightClassification",
+				min: 0, max: 1, step: 0.01
 			});
-
-			panel.find('#sldWeightElevation').slider({
-				value: material.weightElevation,
-				min: 0, max: 1, step: 0.01,
-				slide: (event, ui) => {material.weightElevation = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldWeightReturnNumber", propertyName: "weightReturnNumber",
+				min: 0, max: 1, step: 0.01
 			});
-
-			panel.find('#sldWeightClassification').slider({
-				value: material.weightClassification,
-				min: 0, max: 1, step: 0.01,
-				slide: (event, ui) => {material.weightClassification = ui.value}
-			});
-
-			panel.find('#sldWeightReturnNumber').slider({
-				value: material.weightReturnNumber,
-				min: 0, max: 1, step: 0.01,
-				slide: (event, ui) => {material.weightReturnNumber = ui.value}
-			});
-
-			panel.find('#sldWeightSourceID').slider({
-				value: material.weightSourceID,
-				min: 0, max: 1, step: 0.01,
-				slide: (event, ui) => {material.weightSourceID = ui.value}
+			PropertyBinding.bindSimpleSlider({
+				panel, material, sliderId: "sldWeightSourceID", propertyName: "weightSourceID",
+				min: 0, max: 1, step: 0.01
 			});
 
 			panel.find(`#materials\\.color\\.picker`).spectrum({
